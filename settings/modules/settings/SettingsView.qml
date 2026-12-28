@@ -131,9 +131,15 @@ Item {
         }
     }
 
-    // Opens a section by id (IPC, the launcher), keyboard on its settings.
+    // Opens a section by id (IPC, the launcher), keyboard on its settings. An add-on's page is only known a moment after
+    // the start (its manifest is read then): it opens as soon as it is.
+    property string awaited: ""
+    readonly property var sections: Registry.sections
+    onSectionsChanged: if (awaited !== "") open(awaited)
+
     function open(id) {
         const i = Registry.sections.findIndex(s => s.id === id);
+        awaited = i < 0 ? id : "";
         if (i < 0)
             return;
         endSearch();
