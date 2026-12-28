@@ -283,6 +283,7 @@ Item {
                     }
 
                     Text {
+                        id: groupTitle
                         visible: entry.isGroup
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: 8
@@ -293,6 +294,18 @@ Item {
                         font.weight: Font.DemiBold
                         font.letterSpacing: 0.9
                         color: Theme.muted
+                    }
+                    // Displays: which screen the rows below are about
+                    Text {
+                        visible: entry.modelData.group === "The picked screen" && Displays.current !== null
+                        anchors.left: groupTitle.right
+                        anchors.leftMargin: 10
+                        anchors.baseline: groupTitle.baseline
+                        textFormat: Text.PlainText
+                        text: (Displays.current?.name ?? "") + (Displays.current?.mirror ? "  mirrors " + Displays.current.mirror : "")
+                        font.family: Theme.fontMono
+                        font.pixelSize: 11
+                        color: Theme.accentSoft
                     }
 
                     Loader {

@@ -32,7 +32,7 @@ Item {
     readonly property real ox: (width - spanW * f) / 2
     readonly property real oy: (mapH - spanH * f) / 2
 
-    implicitHeight: mapH + 12 + (off.length > 0 ? 30 : 0)
+    implicitHeight: mapH + 12 + (off.length > 0 ? waiting.height + 6 : 0)
 
     function key(event) {
         const k = event.key;
@@ -181,29 +181,88 @@ Item {
         }
     }
 
-    // Screens turned off, or mirroring another.
-    Row {
+    // Screens turned off, or mirroring another: boxes like the ones on the map, each with its way back.
+    Flow {
+        id: waiting
+
         visible: map.off.length > 0
         y: map.mapH + 12
-        spacing: 16
+        width: parent.width
+        spacing: 8
 
         Repeater {
             model: map.off
 
-            Text {
+            Rectangle {
+                id: chip
+
                 required property var modelData
                 readonly property bool chosen: modelData.name === Displays.selected
 
-                textFormat: Text.PlainText
-                text: modelData.name + (modelData.disabled ? "  off" : "  mirrors " + modelData.mirror)
-                font.family: Theme.fontMono
-                font.pixelSize: 11
-                color: chosen ? Theme.accent : Theme.muted
+                function pick() {
+                    map.picked();
+                    Displays.selected = modelData.name;
+                }
 
+                width: chipRow.width + 24
+                height: 34
+                color: chosen ? Theme.surface2 : Theme.surface
+                border.width: 1
+                border.color: chosen ? Theme.accent : Theme.borderStrong
+
+                Behavior on border.color {
+                    ColorAnimation { duration: Anim.hover }
+                }
+
+                HoverHandler {
+                    cursorShape: Qt.PointingHandCursor
+                }
                 TapHandler {
-                    onTapped: {
-                        map.picked();
-                        Displays.selected = parent.modelData.name;
+                    onTapped: chip.pick()
+                }
+
+                Row {
+                    id: chipRow
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+
+                    Text {
+                        textFormat: Text.PlainText
+                        text: chip.modelData.name
+                        font.family: Theme.fontMono
+                        font.pixelSize: 11
+                        color: Theme.text
+                    }
+                    Text {
+                        textFormat: Text.PlainText
+                        text: chip.modelData.disabled ? "off" : "mirrors " + chip.modelData.mirror
+                        font.family: Theme.fontMono
+                        font.pixelSize: 11
+                        color: Theme.muted
+                    }
+                    Rectangle {
+                        width: 1
+                        height: 14
+                        color: Theme.borderStrong
+                    }
+                    Text {
+                        textFormat: Text.PlainText
+                        text: chip.modelData.disabled ? "turn on" : "stop mirroring"
+                        font.family: Theme.fontMono
+                        font.pixelSize: 11
+                        color: back.hovered ? Theme.text : Theme.accentSoft
+
+                        HoverHandler {
+                            id: back
+                        }
+                        TapHandler {
+                            onTapped: {
+                                const off = chip.modelData.disabled;
+                                chip.pick();
+                                Displays.set(off ? "enabled" : "mirror", off ? true : "");
+                            }
+                        }
                     }
                 }
             }

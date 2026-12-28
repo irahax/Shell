@@ -15,14 +15,28 @@ ShellRoot {
     Binding { target: Theme; property: "accent"; value: Config.accent }
     Binding { target: Anim; property: "scale"; value: Config.motionScale }
     Binding { target: Anim; property: "reduce"; value: Config.reduceMotion }
-    // The screens just changed: the window comes forward to ask whether to keep them (it may have moved with them).
+    // The screens just changed: the window comes forward to ask whether to keep them (it may have moved with them), and
+    // again once they have settled: a screen that comes back (no longer mirroring, turned on) takes the keyboard away.
+    function comeForward() {
+        HyprIpc.send("dispatch hl.dsp.focus({ window = \"class:the-line-settings\" })");
+    }
+
     Connections {
         target: Displays
 
         function onPendingChanged() {
-            if (Displays.pending)
-                HyprIpc.send("dispatch hl.dsp.focus({ window = \"class:the-line-settings\" })");
+            if (Displays.pending) {
+                comeForward();
+                settled.restart();
+            } else {
+                settled.stop();
+            }
         }
+    }
+    Timer {
+        id: settled
+        interval: 1300
+        onTriggered: comeForward()
     }
 
     // Created up front: it watches the "accent from the wallpaper" setting.

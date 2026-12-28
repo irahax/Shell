@@ -232,8 +232,13 @@ Singleton {
             mirror(s, v);
         else if (key === "edges")
             setEdges(s.name, v);
-        else if (key === "primary" && v)
+        else if (key === "primary" && v) {
+            if (!placed(s)) {
+                error = s.disabled ? "A screen turned off can't be the main one" : "A screen that mirrors another can't be the main one";
+                return;
+            }
             main = s.name;
+        }
         else if (key === "enabled") {
             if (!v && usable(s) && screens.filter(usable).length <= 1) {
                 error = "The last screen on stays on";
