@@ -7,7 +7,8 @@ import Quickshell.Services.UPower
 
 // Add-ons (api 1): packages that plug into The Line, which never depends on them. Each one is a folder
 // the-line-addons/<id>/ holding an addon.json manifest, in ~/.local/share (yours, first) or the system's data folders
-// (/usr/share). The manifest names a QML module and the type it gives each hook:
+// (/usr/share). The manifest names a QML module and the type it gives each hook (with its `name`, `about` and, if it has
+// one, `version`, for Settings):
 //   shell      one object for the whole shell: its keys, its IPC, its launcher tools (`tools`)
 //   wallpaper  { component, label, thumbnail }: a wallpaper, "addon:<id>" in config.json, and its still form (the lock)
 //   overlay    one item per screen on the line's surface, over the wallpaper's preview and under the tiles (an
@@ -54,8 +55,8 @@ Singleton {
     // A hook object's value changed by one of its keys (api.readout): the shell shows it (LineState.showReadout).
     signal readout(string name, string text, real level)
 
-    // The interface handed to every hook object as `shell`. (The shell sets what only it knows: `locked`. The settings app
-    // shares this file and makes no hook objects.)
+    // The interface handed to every hook object as `shell`. (The shell sets what only it knows: `locked`, `bars`. The
+    // settings app shares this file and makes no hook objects.)
     readonly property QtObject api: QtObject {
         property bool locked: false
         readonly property bool onBattery: UPower.onBattery
@@ -63,6 +64,8 @@ Singleton {
         // The idle steps (minutes, 0: never): what an add-on times itself against (Rinne's corruption ends at the dim).
         readonly property int idleDim: Config.idleDim
         readonly property int idleLock: Config.idleLock
+        // The music visualiser's bars while it runs, about 60 times a second (0 .. 1, lowest first; none when it is off).
+        property var bars: []
 
         // A toast showed on `screen` (the clock tile there grew into it).
         signal toastShown(string screen)

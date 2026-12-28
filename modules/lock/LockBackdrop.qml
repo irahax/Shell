@@ -3,8 +3,9 @@ import TheLine.Ui
 import QtQuick.Effects
 import qs.services
 
-// Behind the lock: the screen's wallpaper (a video's still frame, an add-on's still form), softened and dimmed. The
-// unlock curtain draws the same one, so the handover from the lock to the desktop doesn't show a seam.
+// Behind the lock: the screen's wallpaper (a video's still frame, an add-on's `still` form), softened and dimmed. The
+// unlock curtain draws the same one, so the handover from the lock to the desktop doesn't show a seam; an add-on's is
+// `paused` there until it shows.
 Item {
     id: backdrop
 
@@ -41,6 +42,7 @@ Item {
             item.shell = Addons.api;
             item.screenName = backdrop.screenName;
             item.still = true;
+            item.paused = Qt.binding(() => !backdrop.visible);
         }
     }
 
