@@ -64,10 +64,11 @@ Singleton {
         return out;
     }
 
-    // Every row: The Line's own (`when` false: nothing here it could set), the Add-ons page's (one per known add-on), each
-    // add-on's page, and the changelogs' (one per tool under Updates, then its page: one per release).
-    readonly property var settings: own.filter(s => s.when !== false).concat(AddonStore.known.map(a => ({
-        section: "addons", group: "Add-ons", key: "addon-" + a.id, kind: "addonEntry", label: a.name, sub: a.about,
+    // Every row: The Line's own (`when` false: nothing here it could set), the Add-ons page's (one per known add-on, then
+    // the others found here), each add-on's page, and the changelogs' (one per tool under Updates, then its page: one per
+    // release).
+    readonly property var settings: own.filter(s => s.when !== false).concat(AddonStore.known.concat(AddonStore.others).map(a => ({
+        section: "addons", group: a.folder ? "Others found here" : "Add-ons", key: "addon-" + a.id, kind: "addonEntry", label: a.name, sub: a.about,
         keywords: "addon add-on install remove " + a.packages.join(" "), addon: a
     }))).concat(Addons.list.filter(m => m.settings).reduce((all, m) => all.concat((Addons.settingsOf(m.id)?.rows ?? []).map(r => Object.assign({
         section: "addon:" + m.id, source: "addon:" + m.id, keywords: "", sub: "", addonId: m.id

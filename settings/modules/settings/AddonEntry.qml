@@ -1,10 +1,12 @@
 import QtQuick
 import TheLine.Ui
+import Quickshell
 import qs.services
 
 // One add-on on the Add-ons page (under its name and what it does): whether it is here and its version, and what can be
 // done. Enter does the first thing (Open its page or app, or Install); Delete removes it, once pressed again.
 // Without flux (another distribution): the packages to install and the repo, nothing to click but the link.
+// One that came another way: the folder it is in, instead of Remove.
 Item {
     id: entry
 
@@ -112,6 +114,21 @@ Item {
                         AddonStore.run("remove", entry.addon);
                     entry.confirming = !entry.confirming;
                 }
+            }
+        }
+        Text {
+            visible: entry.addon.folder !== undefined
+            textFormat: Text.PlainText
+            text: (entry.addon.folder ?? "").replace(Quickshell.env("HOME") + "/", "~/") + " ↗"
+            font.family: Theme.fontMono
+            font.pixelSize: 11
+            color: Theme.muted
+
+            HoverHandler {
+                cursorShape: Qt.PointingHandCursor
+            }
+            TapHandler {
+                onTapped: Qt.openUrlExternally("file://" + entry.addon.folder)
             }
         }
         Text {

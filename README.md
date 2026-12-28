@@ -195,7 +195,8 @@ optional:
 ## Add-ons
 
 The Line takes add-ons: packages that plug into it, and that it never depends on. Settings › Add-ons lists the ones it
-knows, installs and removes them (on Kira, through flux and your password), and opens their pages:
+knows, installs and removes them (on Kira, through flux and your password), and opens their pages; any other one found
+on the computer is listed after them, with its page, its version and its folder:
 
 | Add-on | What it does | On Kira |
 |---|---|---|
@@ -208,7 +209,8 @@ folder `the-line-addons/<id>/` with an `addon.json` manifest, in `/usr/share` or
 manifest names a QML module and the type it gives each hook: the shell, a wallpaper (`"addon:<id>"` in `config.json`),
 an overlay over the windows, figures in the dashboard, a page in Settings, keys. The Line asks for each type by name, so
 a missing or broken add-on only counts as absent, and a screen showing its wallpaper gets its picture back.
-`services/Addons.qml` documents the hooks; after an install or a removal, `qs -p . ipc call line addonRefresh`.
+`services/Addons.qml` documents the hooks, and [the guide](https://docs.kira-linux.com/desktop/the-line-addons) shows
+how to make one; after an install or a removal, `qs -p . ipc call line addonRefresh`.
 
 ## Under the hood
 

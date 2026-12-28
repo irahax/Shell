@@ -7,7 +7,7 @@ import Quickshell.Io
 // Settings > Add-ons: the add-ons The Line knows (only these can be installed from here), whether each one is here and
 // its version, and installing or removing one: `the-line-settings-admin addon install|remove <id>` through pkexec,
 // which runs flux with the packages it knows for that id (never a name sent from here). Without flux (another
-// distribution) the page names the packages and the repo instead.
+// distribution) the page names the packages and the repo instead. Then the `others` found on this computer.
 Singleton {
     id: root
 
@@ -19,6 +19,12 @@ Singleton {
         { id: "kokuin", name: "Kokuin", about: "How this computer boots, from the power button to the desktop",
           packages: ["kira-kokuin", "kira-kokuin-cli"], app: "kokuin", command: "kokuin", repo: "https://github.com/shinigami-os/kokuin" }
     ]
+
+    // Add-ons that came another way (services/Addons.qml): their page, and the folder they are in, to remove them by hand.
+    readonly property var others: Addons.list.filter(m => !known.some(a => a.id === m.id)).map(m => ({
+        id: m.id, name: m.name ?? m.id, about: m.about ?? "", packages: [], page: m.settings ? "addon:" + m.id : undefined,
+        folder: m.dir
+    }))
 
     readonly property string admin: "/usr/libexec/the-line/the-line-settings-admin"
     property bool flux: false
@@ -47,7 +53,7 @@ Singleton {
         if (v !== undefined)
             return v;
         const m = Addons.manifest(a.id);
-        return m && m.dir.startsWith(Quickshell.env("HOME") + "/") ? "your copy" : "";
+        return m?.version ?? (m && !a.folder && m.dir.startsWith(Quickshell.env("HOME") + "/") ? "your copy" : "");
     }
 
     function open(a) {
