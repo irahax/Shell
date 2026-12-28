@@ -132,14 +132,18 @@ Singleton {
             Qt.quit();
     }
 
-    function reboot() {
+    // elogind's loginctl has these verbs, systemd's does not: there they are systemctl's.
+    function system(verb) {
         if (!windowed)
-            Quickshell.execDetached(["loginctl", "reboot"]);
+            Quickshell.execDetached(["sh", "-c", "[ -d /run/systemd/system ] && exec systemctl \"$1\"; exec loginctl \"$1\"", "sh", verb]);
+    }
+
+    function reboot() {
+        system("reboot");
     }
 
     function powerOff() {
-        if (!windowed)
-            Quickshell.execDetached(["loginctl", "poweroff"]);
+        system("poweroff");
     }
 
     Timer {

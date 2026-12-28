@@ -23,16 +23,21 @@ Singleton {
         Hyprland.dispatch("hl.dsp.exit()");   // Hyprland 0.55 Lua dispatcher
     }
 
+    // elogind's loginctl has these verbs, systemd's does not: there they are systemctl's.
+    function system(verb) {
+        Quickshell.execDetached(["sh", "-c", "[ -d /run/systemd/system ] && exec systemctl \"$1\"; exec loginctl \"$1\"", "sh", verb]);
+    }
+
     function suspend() {
-        Quickshell.execDetached(["loginctl", "suspend"]);
+        system("suspend");
     }
 
     function restart() {
-        Quickshell.execDetached(["loginctl", "reboot"]);
+        system("reboot");
     }
 
     function poweroff() {
-        Quickshell.execDetached(["loginctl", "poweroff"]);
+        system("poweroff");
     }
 
     // Power modes, from power-profiles-daemon (kira-power-profiles on Kira): "power-saver", "balanced", "performance".

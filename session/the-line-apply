@@ -26,6 +26,9 @@ idle() {
     dim=$(num idleDim 10)
     lock=$(num idleLock 30)
     suspend=$(num idleSuspend 60)
+    # elogind's loginctl can suspend, systemd's can not
+    sleeper=loginctl
+    [ -d /run/systemd/system ] && sleeper=systemctl
     {
         echo "# Written by The Line from config.json (Settings > Power & idle) at each change and each login."
         echo "# Edits here are replaced: change the times in Settings. 0 = never. The screens are never turned off."
@@ -42,7 +45,7 @@ idle() {
             printf '\nlistener {\n    timeout = %s\n    on-timeout = loginctl lock-session\n}\n' $((lock * 60))
         fi
         if [ "$suspend" -gt 0 ]; then
-            printf '\nlistener {\n    timeout = %s\n    on-timeout = loginctl suspend\n}\n' $((suspend * 60))
+            printf '\nlistener {\n    timeout = %s\n    on-timeout = %s suspend\n}\n' $((suspend * 60)) "$sleeper"
         fi
     } > "$dir/hypridle.conf.new" && mv "$dir/hypridle.conf.new" "$dir/hypridle.conf"
     # the one this session started (its pid is kept), not every hypridle there is
