@@ -8,7 +8,7 @@ import qs.services
 
 // Top-right tile: a performance summary and the system status, both as labelled readings.
 // The summary grows into the performance dashboard (PerformancePanel), the status into quick settings (QuickSettings).
-Tile {
+BarTile {
     id: tile
 
     required property string screenName
@@ -21,6 +21,11 @@ Tile {
     readonly property bool volumeHot: LineState.gaugeKind === "vol"
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property int btConnected: btAdapter ? btAdapter.devices.values.filter(d => d.connected).length : 0
+    readonly property bool hasStatusWidgets: Config.barWidgetNetwork || Config.barWidgetAudio
+        || Config.barWidgetBluetooth || (Config.barWidgetBattery && hasBattery)
+    readonly property bool hasAnyWidgets: Config.barWidgetSystem || hasStatusWidgets
+
+    visible: hasAnyWidgets
 
     function timeLeft() {
         const secs = charging ? (battery?.timeToFull ?? 0) : (battery?.timeToEmpty ?? 0);
@@ -49,8 +54,7 @@ Tile {
 
     anchorSide: "right"
     // Rest width from the compact readings, so it doesn't follow the expansion while closing.
-    restW: 12 + 36 + 10 + cpuR.compactWidth + 10 + swapR.compactWidth + 10 + ramR.compactWidth + (tempR.available ? 10 + tempR.compactWidth : 0)
-        + 12 + 1 + 12 + netR.compactWidth + 10 + volR.compactWidth + (hasBattery ? 10 + batR.compactWidth : 0) + 12
+    restW: row.implicitWidth + 24
     openW: kind === "tp" ? 460 : 400
     // (the power modes' row, when there are modes, is 48 px more, and the updates' line 32)
     readonly property real quickH: 402 + (Power.modes.length > 0 ? 48 : 0) + (Updates.label !== "" ? 32 : 0)
@@ -78,7 +82,8 @@ Tile {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: row.x + sep.x + sep.width / 2
+            visible: Config.barWidgetSystem
+            width: Config.barWidgetSystem ? row.x + sep.x + sep.width / 2 : 0
             onClicked: UiState.toggle(tile.screenName, "tp")
 
             Rectangle {
@@ -93,6 +98,7 @@ Tile {
         }
         MouseArea {
             id: statusArea
+            visible: tile.hasStatusWidgets
             anchors.left: perfArea.right
             anchors.right: parent.right
             anchors.top: parent.top
@@ -124,6 +130,7 @@ Tile {
 
             // Performance: CPU graph, then CPU, swap and RAM.
             Row {
+                visible: Config.barWidgetSystem
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 10
 
@@ -197,6 +204,7 @@ Tile {
             Rectangle {
                 id: sep
                 anchors.verticalCenter: parent.verticalCenter
+                visible: Config.barWidgetSystem && tile.hasStatusWidgets
                 width: 1
                 height: 22
                 color: Theme.border
@@ -204,12 +212,14 @@ Tile {
 
             // Status: network (signal drawn as ruler ticks), volume, battery.
             Row {
+                visible: tile.hasStatusWidgets
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 10
 
                 Reading {
                     id: netR
                     anchors.verticalCenter: parent.verticalCenter
+                    visible: Config.barWidgetNetwork
                     label: "NET"
                     value: Network.wired ? "wired" : Network.wifiEnabled ? (Network.connected ? "" : "--") : "off"
                     wide: Network.netLabel
@@ -238,6 +248,7 @@ Tile {
                 }
                 Reading {
                     id: volR
+                    visible: Config.barWidgetAudio
                     anchors.verticalCenter: parent.verticalCenter
                     label: "VOL"
                     value: Audio.muted ? "mute" : tile.volumePct + "%"
@@ -246,7 +257,7 @@ Tile {
                 }
                 Reading {
                     id: batR
-                    visible: tile.hasBattery
+                    visible: tile.hasBattery && Config.barWidgetBattery
                     anchors.verticalCenter: parent.verticalCenter
                     label: "BAT"
                     value: tile.batteryPct + "%"
@@ -254,6 +265,15 @@ Tile {
                     wide: tile.batteryPct + "%" + (tile.charging ? " · charging" : (tile.timeLeft() !== "" ? " · " + tile.timeLeft() : ""))
                     expanded: tile.kind === "tr"
                     valueColor: tile.charging ? Theme.accent : (tile.batteryPct <= 15 ? Theme.error : Theme.text)
+                }
+                Reading {
+                    id: btR
+                    visible: Config.barWidgetBluetooth
+                    anchors.verticalCenter: parent.verticalCenter
+                    label: "BT"
+                    value: !tile.btAdapter ? "—" : tile.btAdapter.enabled ? String(tile.btConnected) : "off"
+                    reserve: "99"
+                    valueColor: tile.btAdapter?.enabled ? Theme.text : Theme.muted
                 }
             }
         }
