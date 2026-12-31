@@ -12,7 +12,7 @@ import qs.services
 ShellRoot {
 
     // The design language (TheLine.Ui) follows this user's choices.
-    Binding { target: Theme; property: "accent"; value: Config.accent }
+    Binding { target: Theme; property: "accent"; value: Config.barStyle === "editorial-rail" ? "#a51d32" : Config.accent }
     Binding { target: Anim; property: "scale"; value: Config.motionScale }
     Binding { target: Anim; property: "reduce"; value: Config.reduceMotion }
     // The screens just changed: the window comes forward to ask whether to keep them (it may have moved with them), and
