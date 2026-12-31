@@ -44,8 +44,8 @@ side by side. The installer tells you exactly what is missing, and installs The 
 
 ```sh
 git clone git@github.com:shinigami-os/the-line-ui.git
-git clone git@github.com:shinigami-os/the-line.git
-cd the-line
+git clone git@github.com:irahax/Shell.git
+cd Shell
 ./install.sh --check        # what is found, what is missing
 sudo ./install.sh           # installs under /usr; log out and pick "The Line" in your login screen
 ```
@@ -60,8 +60,8 @@ sudo ./install.sh           # installs under /usr; log out and pick "The Line" i
 | `DESTDIR=/tmp/pkg ./install.sh` | stage it for packaging (no root, no checks; The Line UI is its own package) |
 
 **Required:** [The Line UI](https://github.com/shinigami-os/the-line-ui) (the design language, a QML module of its own: `kira-the-line-ui` on Kira, installed by `install.sh` from a checkout otherwise), `qs` (Quickshell), `Hyprland` and `start-hyprland`, `dbus-run-session`, PipeWire and WirePlumber (`wpctl`),
-`nmcli` (NetworkManager), `loginctl`, `grim`, `wl-copy` (wl-clipboard), `cliphist`, `hypridle`, `foot`, `python3`.
-**Recommended:** `brightnessctl`, `playerctl`, `qalc`, `cava`, `qt6ct`, `jq`, `slurp`, `matugen`, `mpv`.
+`nmcli` (NetworkManager), `loginctl`, `grim`, `wl-copy` (wl-clipboard), `hypridle`, `foot`, `python3`.
+**Recommended:** `cliphist` (clipboard history), `brightnessctl`, `playerctl`, `qalc`, `cava`, `qt6ct`, `jq`, `slurp`, `matugen`, `mpv`.
 **Optional:** `hyprsunset` (night light), `hyprpicker`, `flameshot`, `wf-recorder`, `tesseract`, `yazi`, `howdy`
 (face sign-in), `fprintd` (fingerprint), `cage` (the login screen), and [Voxel](https://github.com/AxOS-project/Voxel) as the
 graphical file manager (`kira-voxel` on Kira Linux). Qt Multimedia (ffmpeg backend) for video wallpapers;
