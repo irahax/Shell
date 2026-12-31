@@ -1,12 +1,12 @@
-<h1 align="center">The Line</h1>
+<h1 align="center">PercentShell</h1>
 
 <p align="center">
   <a href="https://kira-linux.com/watch"><img src="docs/screenshots/hero.jpg" alt="The Line: a desktop shell built on one line. Click to watch the demo." width="900"></a>
 </p>
 
 <p align="center">
-  <em>A desktop shell built on one line.</em><br>
-  Quickshell on Hyprland, made for Kira Linux.
+  <em>The desktop shell of Percent Linux.</em><br>
+  A focused Quickshell experience for Hyprland, built around one continuous line.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 ---
 
-There is no dock, no taskbar and no panel. A single line crosses the top of the screen, and everything happens on it:
+PercentShell is the desktop shell developed for Percent Linux. There is no dock, no taskbar and no conventional panel. A single line crosses the top of the screen, and everything happens on it:
 workspaces hang from it, a notification runs along it, the volume is drawn on it, music plays out on it. Three small
 tiles sit beneath it, and when you need more they **grow into panels** instead of opening popups: the clock becomes a
 calendar, the launcher unfolds from the workspaces, the machine's state opens into a dashboard. When something goes
@@ -47,7 +47,7 @@ git clone git@github.com:shinigami-os/the-line-ui.git
 git clone git@github.com:irahax/Shell.git
 cd Shell
 ./install.sh --check        # what is found, what is missing
-sudo ./install.sh           # installs under /usr; log out and pick "The Line" in your login screen
+sudo ./install.sh           # installs under /usr; log out and pick "PercentShell" in your login screen
 ```
 
 | | |
@@ -88,7 +88,7 @@ before installing. The installer only prints package guidance: it does not edit 
 through their user units, and ties `the-line-session.target` to `graphical-session.target`. The session launcher
 does not remove PipeWire runtime sockets or reset unrelated failed user units.
 
-The first login tells the story of the line in a few minutes (every screen black, then Kira explaining, with offers to
+The first login introduces the shell in a few minutes (every screen black, then Kira explaining, with offers to
 change a setting on the spot). Type `welcome` in the launcher to hear it again.
 
 ## A tour
