@@ -33,7 +33,7 @@ Singleton {
 
     // urgency: 0 low, 1 normal, 2 critical. ref: the daemon's Notification object, if it came from the bus.
     // transient: shown, but not kept in the list.
-    function push(app, title, body, urgency, ref, transient) {
+    function push(app, title, body, urgency, ref, isTransient) {
         const n = {
             id: ++_seq,
             app: app,
@@ -44,7 +44,7 @@ Singleton {
             urgency: urgency ?? 1,
             ref: ref ?? null
         };
-        if (transient) {
+        if (isTransient) {
             drop(n);
         } else {
             // the daemon keeps a notification until it is told: the ones pushed out of the list are let go
@@ -57,7 +57,7 @@ Singleton {
         // muted apps go to the list silently; urgent ones get through do not disturb unless that is turned off
         const muted = (Config.notifMuted ?? []).indexOf(app) >= 0;
         const hushed = quiet && !(n.urgency === 2 && Config.dndUrgent);
-        const toastable = n.urgency > 0 && !muted && !hushed && UiState.openPanel !== "tc";
+        const toastable = Config.barWidgetNotifications && n.urgency > 0 && !muted && !hushed && UiState.openPanel !== "tc";
         _pending = toastable ? n : null;
         // (a muted app or do not disturb makes no pulse either: the list is all they do)
         if (!muted && !hushed)
