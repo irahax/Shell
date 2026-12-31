@@ -12,6 +12,17 @@ Singleton {
     id: root
 
     readonly property string accent: adapter.accent
+    readonly property string barStyle: adapter.barStyle
+    readonly property bool barWidgetWorkspaces: adapter.barWidgetWorkspaces
+    readonly property bool barWidgetMedia: adapter.barWidgetMedia
+    readonly property bool barWidgetClock: adapter.barWidgetClock
+    readonly property bool barWidgetNotifications: adapter.barWidgetNotifications
+    readonly property bool barWidgetSystem: adapter.barWidgetSystem
+    readonly property bool barWidgetNetwork: adapter.barWidgetNetwork
+    readonly property bool barWidgetAudio: adapter.barWidgetAudio
+    readonly property bool barWidgetBluetooth: adapter.barWidgetBluetooth
+    readonly property bool barWidgetBattery: adapter.barWidgetBattery
+    readonly property bool barWidgetCalendar: adapter.barWidgetCalendar
     readonly property bool reduceMotion: adapter.reduceMotion
     readonly property real motionScale: adapter.motionScale
     readonly property string terminal: adapter.terminal
@@ -333,6 +344,17 @@ Singleton {
         adapter: JsonAdapter {
             id: adapter
             property string accent: "#9A5CFF"
+            property string barStyle: "ryoku-float"
+            property bool barWidgetWorkspaces: true
+            property bool barWidgetMedia: true
+            property bool barWidgetClock: true
+            property bool barWidgetNotifications: true
+            property bool barWidgetSystem: true
+            property bool barWidgetNetwork: true
+            property bool barWidgetAudio: true
+            property bool barWidgetBluetooth: true
+            property bool barWidgetBattery: true
+            property bool barWidgetCalendar: true
             property bool reduceMotion: false
             property real motionScale: 1.0
             property string terminal: "foot"
