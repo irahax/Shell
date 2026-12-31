@@ -31,7 +31,7 @@ export PATH="$HOME/.local/share/flatpak/exports/bin:/var/lib/flatpak/exports/bin
 export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/var/run/dbus/system_bus_socket
 
 mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
-rm -f "$XDG_RUNTIME_DIR/pipewire-0.lock" "$XDG_RUNTIME_DIR/pipewire-0-manager.lock" "$XDG_RUNTIME_DIR/pulse/native" 2>/dev/null
+# PipeWire runtime sockets and locks are managed by the audio service; do not unlink them here.
 
 # The folder the wallpaper picker also reads: yours go here (Pictures, wherever the user dirs put it: ~/Images in French).
 pictures=$(xdg-user-dir PICTURES 2>/dev/null)
@@ -66,7 +66,6 @@ done
 # see the session through the-line-session.target, started from hyprland.lua).
 if [ -d /run/systemd/system ] && systemctl --user show-environment >/dev/null 2>&1; then
     export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
-    systemctl --user reset-failed
     systemctl --user start pipewire.socket pipewire-pulse.socket wireplumber.service
     "$THE_LINE_DIR/session/the-line-apply" theme
     start-hyprland -- --config "$THE_LINE_DIR/session/hyprland.lua"
