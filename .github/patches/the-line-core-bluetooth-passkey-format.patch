@@ -1,0 +1,10 @@
+diff --git a/src/BluetoothAgent.cpp b/src/BluetoothAgent.cpp
+--- a/src/BluetoothAgent.cpp
++++ b/src/BluetoothAgent.cpp
+@@ -23,7 +23,7 @@
+ QString sixDigits(uint passkey)
+ {
+-    return u"%1"_s.arg(passkey, 6, 10, u'0');
++    return QString::number(passkey).rightJustified(6, u'0');
+ }
+ }
