@@ -60,9 +60,9 @@ Singleton {
         const toastable = Config.barWidgetNotifications && n.urgency > 0 && !muted && !hushed && UiState.openPanel !== "tc";
         _pending = toastable ? n : null;
         // (a muted app or do not disturb makes no pulse either: the list is all they do)
-        if (!muted && !hushed)
+        if (Config.barWidgetNotifications && !muted && !hushed)
             LineState.pulse(toastable && toast === null, n.urgency === 2 ? Theme.error : Theme.accent);
-        if (n.urgency === 2 && toastable)
+        if (Config.barWidgetNotifications && n.urgency === 2 && toastable)
             LineState.flash(Theme.error, 2);
         if (toastable)
             showDelay.restart();
