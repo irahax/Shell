@@ -1,0 +1,147 @@
+name: Build PercentShell runtime (Debian 13)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-debian-runtime.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-runtime:
+    name: Build Qt runtime modules for Debian 13 amd64
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+
+    steps:
+      - name: Install Debian 13 build tools
+        shell: bash
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates \
+            cmake \
+            dbus-daemon \
+            g++ \
+            git \
+            ninja-build \
+            qt6-base-dev \
+            qt6-base-dev-tools \
+            qt6-declarative-dev \
+            qt6-declarative-dev-tools
+
+      - name: Checkout PercentShell
+        uses: actions/checkout@v4
+        with:
+          path: percent-shell
+
+      - name: Checkout TheLine.Ui (pinned upstream revision)
+        uses: actions/checkout@v4
+        with:
+          repository: shinigami-os/the-line-ui
+          ref: ca1d09c0c0a04856d49d0ae8cc988ee2badd6d6f
+          path: the-line-ui
+
+      - name: Checkout TheLine.Core (pinned upstream revision)
+        uses: actions/checkout@v4
+        with:
+          repository: shinigami-os/the-line-core
+          ref: e7c0ce8a78a2c3622a9a26ee0b32f612ed874729
+          path: the-line-core
+
+      - name: Test TheLine.Ui
+        working-directory: the-line-ui
+        shell: bash
+        run: |
+          sh tests/run.sh
+          sh tests/lint.sh
+
+      - name: Build and test TheLine.Core
+        shell: bash
+        run: |
+          cmake -S the-line-core -B build-core -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DTHELINECORE_TESTS=ON
+          cmake --build build-core --parallel 2
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build-core --output-on-failure
+
+      - name: Assemble installable runtime bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          bundle="$GITHUB_WORKSPACE/runtime-bundle"
+          root="$bundle/root"
+          qml_dir="$(qtpaths6 --query QT_INSTALL_QML)"
+
+          test -n "$qml_dir"
+          mkdir -p "$root$qml_dir/TheLine"
+
+          DESTDIR="$root" cmake --install build-core --prefix /usr
+          cp -a the-line-ui/TheLine/Ui "$root$qml_dir/TheLine/Ui"
+
+          cat > "$bundle/install-runtime.sh" <<'INSTALL_SCRIPT'
+          #!/bin/sh
+          set -eu
+
+          fail() { printf 'PercentShell runtime: %s\n' "$*" >&2; exit 1; }
+
+          [ "$(id -u)" -eq 0 ] || fail "run with sudo: sudo ./install-runtime.sh"
+          [ -x "$(command -v qtpaths6 || true)" ] || fail "qtpaths6 is missing; install qt6-base-dev-tools"
+
+          arch="$(dpkg --print-architecture)"
+          [ "$arch" = amd64 ] || fail "this bundle is for Debian 13 amd64, not $arch"
+
+          qt_version="$(qmake6 -query QT_VERSION 2>/dev/null || true)"
+          case "$qt_version" in
+            6.8.*) ;;
+            *) fail "expected Qt 6.8.x (Debian 13); detected: ${qt_version:-unknown}" ;;
+          esac
+
+          here="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+          source_qml="$(find "$here/root" -type d -path '*/qt6/qml/TheLine' -print -quit)"
+          [ -n "$source_qml" ] || fail "TheLine modules are missing from this bundle"
+
+          target_qml="$(qtpaths6 --query QT_INSTALL_QML)"
+          [ -n "$target_qml" ] || fail "could not determine Qt's QML import path"
+
+          for module in Ui Core; do
+            [ -d "$source_qml/$module" ] || fail "bundle is missing TheLine.$module"
+          done
+
+          install -d "$target_qml/TheLine"
+          for module in Ui Core; do
+            rm -rf "$target_qml/TheLine/$module"
+            cp -a "$source_qml/$module" "$target_qml/TheLine/$module"
+          done
+
+          printf 'Installed TheLine.Ui and TheLine.Core into %s/TheLine\n' "$target_qml"
+          INSTALL_SCRIPT
+          chmod 755 "$bundle/install-runtime.sh"
+
+          {
+            echo "PercentShell Debian 13 runtime bundle"
+            echo "Architecture: amd64"
+            echo "Qt target: $(qmake6 -query QT_VERSION)"
+            echo "TheLine.Ui: ca1d09c0c0a04856d49d0ae8cc988ee2badd6d6f"
+            echo "TheLine.Core: e7c0ce8a78a2c3622a9a26ee0b32f612ed874729"
+            echo "Built from PercentShell branch: main"
+          } > "$bundle/BUILD-INFO.txt"
+
+          test -d "$root$qml_dir/TheLine/Ui"
+          test -d "$root$qml_dir/TheLine/Core"
+          find "$root$qml_dir/TheLine" -maxdepth 2 -type f -print
+
+      - name: Upload installable runtime artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: percent-shell-runtime-debian13-amd64
+          path: runtime-bundle/
+          if-no-files-found: error
+          retention-days: 14
