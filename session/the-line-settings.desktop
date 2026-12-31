@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Settings
-GenericName=The Line settings
-Comment=Network, Bluetooth, sound, displays, appearance, shortcuts, power and everything of The Line
+GenericName=PercentShell settings
+Comment=Network, Bluetooth, sound, displays, appearance, shortcuts, power and PercentShell settings
 Exec=/usr/share/the-line/session/the-line-settings
 TryExec=/usr/share/the-line/session/the-line-settings
 OnlyShowIn=the-line;
