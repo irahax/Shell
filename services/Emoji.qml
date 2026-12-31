@@ -37,9 +37,9 @@ Singleton {
         return all.filter(e => words.every(w => e.name.includes(w) || e.group.startsWith(w)));
     }
 
-    function pick(char) {
-        Quickshell.execDetached(["wl-copy", char]);
-        recent = [char].concat(recent.filter(c => c !== char)).slice(0, 24);
+    function pick(emojiChar) {
+        Quickshell.execDetached(["wl-copy", emojiChar]);
+        recent = [emojiChar].concat(recent.filter(c => c !== emojiChar)).slice(0, 24);
         recentFile.setText(JSON.stringify(recent));
     }
 
