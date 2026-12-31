@@ -103,7 +103,7 @@ Singleton {
     Process {
         id: eventProcess
         command: ["niri", "msg", "--json", "event-stream"]
-        running: Quickshell.env("NIRI_SOCKET") !== ""
+        running: !!Quickshell.env("NIRI_SOCKET")
         stdout: SplitParser {
             splitMarker: "\n"
             onRead: data => root._readEvent(data)
@@ -126,7 +126,7 @@ Singleton {
         interval: 1500
         repeat: false
         onTriggered: {
-            if (Quickshell.env("NIRI_SOCKET") !== "" && !eventProcess.running)
+            if (!!Quickshell.env("NIRI_SOCKET") && !eventProcess.running)
                 eventProcess.running = true;
         }
     }
