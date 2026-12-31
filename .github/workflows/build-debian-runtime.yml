@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - ".github/workflows/build-debian-runtime.yml"
+      - ".github/patches/**"
 
 permissions:
   contents: read
@@ -54,6 +55,13 @@ jobs:
           ref: e7c0ce8a78a2c3622a9a26ee0b32f612ed874729
           path: the-line-core
 
+      - name: Apply PercentShell Qt 6 compatibility patch
+        working-directory: the-line-core
+        shell: bash
+        run: |
+          git apply ../percent-shell/.github/patches/the-line-core-bluetooth-passkey-format.patch
+          grep -nF "QString::number(passkey).rightJustified(6, u'0')" src/BluetoothAgent.cpp
+
       - name: Test TheLine.Ui
         working-directory: the-line-ui
         shell: bash
@@ -68,7 +76,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX=/usr \
             -DTHELINECORE_TESTS=ON
-          cmake --build build-core --parallel 2
+          cmake --build build-core --parallel 4
           QT_QPA_PLATFORM=offscreen ctest --test-dir build-core --output-on-failure
 
       - name: Assemble installable runtime bundle
@@ -131,6 +139,8 @@ jobs:
             echo "Qt target: $(qmake6 -query QT_VERSION)"
             echo "TheLine.Ui: ca1d09c0c0a04856d49d0ae8cc988ee2badd6d6f"
             echo "TheLine.Core: e7c0ce8a78a2c3622a9a26ee0b32f612ed874729"
+            echo "PercentShell patch: Bluetooth passkey formatting for Qt 6"
+            echo "Build parallelism: 4"
             echo "Built from PercentShell branch: main"
           } > "$bundle/BUILD-INFO.txt"
 
