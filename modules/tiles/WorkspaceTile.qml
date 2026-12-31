@@ -10,14 +10,17 @@ import qs.services
 // While a player is active, a music part is added on the right (its progress runs on the line above it).
 // The workspace part grows into the launcher, the music part into the music panel.
 // It grows into the launcher: open an app or run a command. The panel's height follows the number of results.
-Tile {
+BarTile {
     id: tile
 
     required property string screenName
     required property int workspace   // active workspace of this screen
     property bool musicHidden: false  // fullscreen: the music part leaves first
 
-    readonly property bool musicShown: Media.active && !musicHidden
+    readonly property bool workspaceShown: Config.barWidgetWorkspaces
+    readonly property bool musicShown: Config.barWidgetMedia && Media.active && !musicHidden
+
+    visible: workspaceShown || musicShown || kind !== ""
 
     // The window that has the keyboard, the same on every screen. The desktop counts as an app: the tile says "Desktop"
     // when it has the keyboard (an empty workspace, a click on the bare desktop: UiState). Not the focused screen's
@@ -60,7 +63,7 @@ Tile {
     readonly property string kind: ["tl", "tm", "tw"].find(k => UiState.isOpen(screenName, k)) ?? ""
 
     anchorSide: "left"
-    restW: Geometry.wsBlockW + (musicShown ? Geometry.musicW : 0)
+    restW: (workspaceShown ? Geometry.wsBlockW : 0) + (musicShown ? Geometry.musicW : 0)
     openW: kind === "tw" ? 26 + 5 * 168 + 4 * 10 : 560
     // Launcher: search field, section label, one row per result, footer.
     openH: Theme.tileHeight + (kind === "tw" ? 12 + overviewPanel.implicitH + 12
@@ -93,6 +96,7 @@ Tile {
 
         // Workspace ruler: 10 cells, ticks hanging from the line.
         Row {
+            visible: tile.workspaceShown
             x: 13
             y: 1
 
@@ -168,6 +172,7 @@ Tile {
         // Window title under the numerals. It opens the launcher, and uses the extra room while open.
         Row {
             id: titleRow
+            visible: tile.workspaceShown
             x: 13
             y: 22
             width: tile.open && !Media.active ? tile.width - 26 - who.width - 12 : Geometry.wsBlockW - 26
@@ -216,7 +221,7 @@ Tile {
             font.family: Theme.fontMono
             font.pixelSize: 10
             color: Theme.muted
-            opacity: tile.open && !Media.active ? 1 : 0
+            opacity: tile.open && !Media.active && tile.workspaceShown ? 1 : 0
 
             Behavior on opacity {
                 NumberAnimation { duration: Anim.base }
@@ -228,8 +233,8 @@ Tile {
     Item {
         id: music
 
-        x: Geometry.wsBlockW
-        width: tile.open ? tile.width - Geometry.wsBlockW : Geometry.musicW
+        x: tile.workspaceShown ? Geometry.wsBlockW : 0
+        width: tile.open ? tile.width - x : Geometry.musicW
         height: Theme.tileHeight - 1
         clip: true
 
