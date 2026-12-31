@@ -70,11 +70,23 @@ Kvantum and adw-gtk3 so other apps wear The Line's colours. Fonts: Raleway and I
 It runs on one screen or several (the ten workspaces are shared out between them, the main screen first). There is no
 GPU-specific code: integrated graphics is enough.
 
-**systemd distributions** (Arch, AxOS): the session runs on the user's own D-Bus session, starts PipeWire and
-WirePlumber through their user units and raises `graphical-session.target` (through `the-line-session.target`), so
-portals and your own user units see it. Lid and sleep keys go to systemd-logind, the keyboard layout comes from
-`/etc/vconsole.conf` (`XKBLAYOUT`). `./install.sh --check` prints the Arch package names. It is built and tested on
-Kira Linux (runit); the systemd side has not been run on a real systemd machine yet.
+**Debian 13 (systemd):** this fork includes Debian-aware dependency guidance and a systemd session path. Enable the
+official `trixie-backports` repository before installing the current Hyprland stack:
+
+```sh
+sudo apt install -t trixie-backports quickshell hyprland hypridle
+sudo apt install dbus-user-session pipewire pipewire-pulse wireplumber network-manager grim wl-clipboard foot \
+  python3 python3-pil jq qt6ct brightnessctl playerctl slurp cava mpv fonts-raleway
+```
+
+The Line UI must also be installed, and TheLine.Core must be built for the system's Qt version. Its Debian build
+dependencies are `cmake`, `g++`, `qt6-base-dev` and `qt6-declarative-dev`. Clipboard history additionally needs
+`cliphist`; it is recommended rather than a hard requirement for starting the shell. Run `./install.sh --check`
+before installing. The installer only prints package guidance: it does not edit APT sources or install packages.
+
+**systemd sessions:** the session uses the user's D-Bus and systemd user manager, starts PipeWire and WirePlumber
+through their user units, and ties `the-line-session.target` to `graphical-session.target`. The session launcher
+does not remove PipeWire runtime sockets or reset unrelated failed user units.
 
 The first login tells the story of the line in a few minutes (every screen black, then Kira explaining, with offers to
 change a setting on the spot). Type `welcome` in the launcher to hear it again.
