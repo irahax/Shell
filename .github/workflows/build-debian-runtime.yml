@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: percent-shell-runtime-debian13
+  cancel-in-progress: true
+
 jobs:
   build-runtime:
     name: Build Qt runtime modules for Debian 13 amd64
