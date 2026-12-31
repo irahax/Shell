@@ -499,5 +499,5 @@ install_cursor
 say
 printf '%sPercentShell is installed.%s Log out and choose "PercentShell" in the session list of your login screen.\n' "$green" "$plain"
 say "The first login introduces PercentShell (it is replayed by typing \"welcome\" in the launcher)."
-[ -n "$greeter" ] || say "${dim}Its own login screen: sudo ${tree#"$dest"}/greeter/install-greetd (Kira's greetd setup), or ./install.sh --greeter.${plain}"
-say "${dim}Add-ons (Rinne, Kagemusha, Kokuin): Settings > Add-ons on Kira, or each one built from its repo (see the README).${plain}"
+[ -n "$greeter" ] || say "${dim}Optional greetd login screen: sudo ${tree#"$dest"}/greeter/install-greetd, or ./install.sh --greeter.${plain}"
+say "${dim}Add-ons (Rinne, Kagemusha, Kokuin): Settings > Add-ons, or build each one from its repository (see the README).${plain}"
