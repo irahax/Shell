@@ -66,13 +66,13 @@ nmcli         Wi-Fi and networks (NetworkManager)
 loginctl      lock, sleep, power
 grim          screenshots, and the lock screen's first frame
 wl-copy       clipboard (wl-clipboard)
-cliphist      clipboard history
 hypridle      idle: dim, lock, suspend
 foot          the default terminal
 python3       The Line's helper scripts
 jq            the settings written into hypridle, keys, workspaces and input files (without it they are left as they are)"
 
-recommended="brightnessctl  brightness keys, the screen backlight
+recommended="cliphist      clipboard history (the clipboard history feature)
+brightnessctl  brightness keys, the screen backlight
 playerctl     media keys
 qalc          the launcher's calculator
 cava          the music visualiser
@@ -96,6 +96,16 @@ parec         the microphone test in Settings > Sound (pulseaudio-utils, libpuls
 cage          the login screen (greetd)"
 
 version_of() { "$@" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1; }
+
+# Debian-family detection is used for package guidance only; the installer never runs apt.
+is_debian() {
+    [ -r /etc/os-release ] || return 1
+    . /etc/os-release
+    case " ${ID:-} ${ID_LIKE:-} " in
+        *" debian "*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
 
 # 0 when $1 (1.2.3) is at least $2 (1.2)
 version_ge() {
@@ -243,6 +253,14 @@ check_deps() {
     if have pacman; then
         say "  ${dim}Arch and AxOS: pacman -S hyprland pipewire pipewire-pulse wireplumber networkmanager wl-clipboard cliphist hypridle foot python python-pillow grim slurp brightnessctl playerctl libqalculate cava qt6ct matugen mpv qt6-multimedia-ffmpeg ttf-ibm-plex greetd cage jq; Quickshell, Voxel and the Raleway font from the AUR or the AxOS repository${plain}"
     fi
+
+    if is_debian; then
+        say "  ${dim}Debian 13: enable trixie-backports, then install Quickshell, Hyprland and hypridle with:"
+        say "    sudo apt install -t trixie-backports quickshell hyprland hypridle"
+        say "  Base packages (APT): dbus-user-session pipewire pipewire-pulse wireplumber network-manager grim wl-clipboard foot python3 python3-pil jq qt6ct brightnessctl playerctl slurp cava mpv fonts-raleway"
+        say "  TheLine.Core build tools: cmake g++ qt6-base-dev qt6-declarative-dev. Clipboard history also needs cliphist."
+        say "  These are hints only; install.sh never changes APT sources or installs packages.${plain}"
+    fi
 }
 
 # ------------------------------------------------------------------------------------------------ what it puts where
@@ -371,10 +389,11 @@ write_pam() { # write_pam <name> <lines>
 }
 install_pam() {
     step "Writing the lock screen's PAM services"
-    if [ -e /etc/pam.d/common-auth ]; then
+    pam_dir="$dest/etc/pam.d"
+    if [ -e "$pam_dir/common-auth" ]; then
         auth="auth     include  common-auth"
         account="account  include  common-account"
-    elif [ -e /etc/pam.d/system-auth ]; then
+    elif [ -e "$pam_dir/system-auth" ]; then
         auth="auth     include  system-auth"
         account="account  include  system-auth"
     else
