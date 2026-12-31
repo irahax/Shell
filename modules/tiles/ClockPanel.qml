@@ -16,12 +16,14 @@ Item {
     // Left half: analog clock, calendar under it.
     Item {
         id: leftHalf
+        visible: Config.barWidgetClock || Config.barWidgetCalendar
         width: 300
         height: parent.height
 
         PanelItem {
             order: 0
             shown: panel.shown
+            visible: Config.barWidgetClock
             x: (leftHalf.width - width) / 2
             y: 12
             width: 140
@@ -51,6 +53,7 @@ Item {
         PanelItem {
             order: 2
             shown: panel.shown
+            visible: Config.barWidgetCalendar
             x: 12
             y: 164
             width: leftHalf.width - 24
@@ -75,6 +78,7 @@ Item {
     PanelItem {
         order: 1
         shown: panel.shown
+        visible: leftHalf.visible && Config.barWidgetNotifications
         x: 300
         width: 1
         height: parent.height
@@ -87,6 +91,7 @@ Item {
 
     // Right half: notification centre, controls at the bottom.
     NotificationList {
+        visible: Config.barWidgetNotifications
         clock: panel.clock
         shown: panel.shown
     }
