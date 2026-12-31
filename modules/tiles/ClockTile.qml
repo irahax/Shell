@@ -12,14 +12,14 @@ BarTile {
 
     // A toast shows on this screen only if it started while the tiles were here (not in fullscreen),
     // so leaving fullscreen never reveals a toast that nothing drew.
-    property bool toastHere: false
+    readonly property bool toastHere: Config.barWidgetNotifications && Notifs.toast !== null
+        && !fullscreen && LineState.pulseOn(screenName)
 
     Connections {
         target: Notifs
 
         function onToastChanged() {
-            tile.toastHere = Config.barWidgetNotifications && Notifs.toast !== null && !tile.fullscreen && LineState.pulseOn(tile.screenName);
-            // add-ons hear of each toast shown here (Rinne sends a glider in under the line)
+            // Add-ons hear of each toast shown here (Rinne sends a glider in under the line).
             if (tile.toastHere)
                 Addons.api.toastShown(tile.screenName);
         }
