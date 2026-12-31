@@ -3,11 +3,12 @@ import TheLine.Ui
 import qs.services
 
 // Top-centre tile: clock and date. Notifications arrive here (toast) and it grows into the notifications panel.
-Tile {
+BarTile {
     id: tile
 
     required property string screenName
     property bool fullscreen: false
+    visible: Config.barWidgetClock || Config.barWidgetNotifications || Config.barWidgetCalendar
 
     // A toast shows on this screen only if it started while the tiles were here (not in fullscreen),
     // so leaving fullscreen never reveals a toast that nothing drew.
@@ -17,7 +18,7 @@ Tile {
         target: Notifs
 
         function onToastChanged() {
-            tile.toastHere = Notifs.toast !== null && !tile.fullscreen && LineState.pulseOn(tile.screenName);
+            tile.toastHere = Config.barWidgetNotifications && Notifs.toast !== null && !tile.fullscreen && LineState.pulseOn(tile.screenName);
             // add-ons hear of each toast shown here (Rinne sends a glider in under the line)
             if (tile.toastHere)
                 Addons.api.toastShown(tile.screenName);
@@ -29,16 +30,17 @@ Tile {
     // exact value, so you know which one the line is showing.
     // An alert (LineState.alert) takes the same place: what is wrong, and its value, in the alert's colour.
     readonly property bool alertShown: LineState.alertOn(screenName) && mode === "rest"
-    readonly property bool levelShown: (LineState.gaugeKind !== "" || alertShown) && mode === "rest"
+    readonly property bool levelShown: Config.barWidgetClock && (LineState.gaugeKind !== "" || alertShown) && mode === "rest"
     // An add-on's readout (LineState.showReadout) takes it too: its name and value.
     readonly property string levelName: alertShown ? LineState.alertName : LineState.gaugeKind === "addon" ? LineState.readoutName
         : ({ "vol": "Volume", "bri": "Brightness", "kbd": "Keyboard backlight" })[LineState.gaugeKind] ?? ""
     readonly property string levelValue: alertShown ? LineState.alertDetail : LineState.gaugeKind === "addon" ? LineState.readoutText
         : LineState.gaugeKind === "vol" && Audio.muted ? "muted" : Math.round(LineState.gaugeValue * 100) + "%"
 
-    readonly property bool badgeShown: Notifs.unread > 0 && !open
+    readonly property bool badgeShown: Config.barWidgetNotifications && Notifs.unread > 0 && !open
     restW: levelShown ? Math.max(152, levelRow.implicitWidth + 40)
-        : (ClockFace.binary ? 176 : Config.clock12h ? 172 : 152) + (tile.badgeShown ? badge.width + 10 : 0)
+        : (Config.barWidgetClock ? (ClockFace.binary ? 176 : Config.clock12h ? 172 : 152) : 32)
+            + (tile.badgeShown ? badge.width + 10 : 0)
     toastW: LineState.toastW
     toastH: LineState.toastH
     openW: 720
@@ -77,6 +79,16 @@ Tile {
             id: press
             anchors.fill: parent
             onClicked: UiState.toggle(tile.screenName, "tc")
+        }
+
+        Text {
+            visible: !Config.barWidgetClock && Config.barWidgetNotifications
+            anchors.centerIn: parent
+            text: "N"
+            font.family: Theme.fontMono
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+            color: Theme.accent
         }
 
         Row {
@@ -123,6 +135,7 @@ Tile {
             // its last two digits as the superscript.
             Row {
                 id: clockRow
+                visible: Config.barWidgetClock
 
                 // (the 12-hour clock: 1:49 + the seconds + a small muted pm; Config.clockText)
                 readonly property string unix: String(Math.floor(Time.now.getTime() / 1000))
@@ -167,6 +180,7 @@ Tile {
             // Short date at rest; written out in full while the panel is open.
             Item {
                 id: dateBox
+                visible: Config.barWidgetClock
 
                 anchors.verticalCenter: parent.verticalCenter
                 width: tile.open ? longDate.implicitWidth : shortDate.implicitWidth
@@ -231,6 +245,7 @@ Tile {
         // Toast: one block, fades in after the tile starts dropping.
         Item {
             id: toastBlock
+            visible: Config.barWidgetNotifications
             x: (tile.openW - tile.toastW) / 2
             width: tile.toastW
             opacity: tile.mode === "toast" ? 1 : 0
