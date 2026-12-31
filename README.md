@@ -1,7 +1,7 @@
 <h1 align="center">PercentShell</h1>
 
 <p align="center">
-  <a href="https://kira-linux.com/watch"><img src="docs/screenshots/hero.jpg" alt="The Line: a desktop shell built on one line. Click to watch the demo." width="900"></a>
+  <img src="docs/screenshots/hero.jpg" alt="PercentShell desktop overview" width="900">
 </p>
 
 <p align="center">
@@ -10,8 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://kira-linux.com/watch"><b>▶ Watch the demo</b></a> (under 2 minutes, full screen, with its music)
-  &nbsp;·&nbsp; <a href="#install">Install</a>
+  <a href="#install"><b>Install</b></a>
   &nbsp;·&nbsp; <a href="#a-tour">A tour</a>
   &nbsp;·&nbsp; <a href="#keys">Keys</a>
   &nbsp;·&nbsp; <a href="#make-it-yours">Make it yours</a>
@@ -19,77 +18,38 @@
 
 ---
 
-PercentShell is the desktop shell developed for Percent Linux. There is no dock, no taskbar and no conventional panel. A single line crosses the top of the screen, and everything happens on it:
-workspaces hang from it, a notification runs along it, the volume is drawn on it, music plays out on it. Three small
-tiles sit beneath it, and when you need more they **grow into panels** instead of opening popups: the clock becomes a
-calendar, the launcher unfolds from the workspaces, the machine's state opens into a dashboard. When something goes
-fullscreen the tiles fold into the line and the line steps aside.
+PercentShell is the desktop shell developed for Percent Linux. There is no dock, no taskbar and no conventional panel. A single line crosses the top of the screen, and everything happens on it: workspaces hang from it, notifications travel along it, volume is drawn on it, and music plays out on it. Three small tiles sit beneath it; when needed, they grow into full panels instead of opening ordinary popups.
 
-Square corners, 1 px greys, one accent colour, one curve for every movement. Nothing is hidden behind a menu, and
-there is no telemetry: The Line makes two requests by itself, each only when its page is open: the public address (Settings ›
-Network) and Kira's changelogs, read from GitHub (Settings › Updates).
+Its visual language is deliberately restrained: square corners, fine borders, one accent colour and a consistent motion curve. The project is a Percent Linux adaptation of [The Line](https://github.com/shinigami-os/the-line) by shinigami-os. Upstream attribution is preserved, and internal identifiers are retained where changing them would break compatibility.
+
+The shell does not use telemetry. Network requests are limited to features that explicitly need them, such as the network information page and update metadata.
 
 ## Install
 
-On Kira Linux it is one command, which installs The Line with Hyprland, Quickshell, the programs it relies on and
-[The Line UI](https://github.com/shinigami-os/the-line-ui) (its design language, `kira-the-line-ui`):
+PercentShell currently targets Debian 13 with systemd, Quickshell 0.3+ and Hyprland 0.55+. Until Percent Linux publishes a native package, install it from source. The UI module is maintained separately upstream and must be available beside this repository:
 
 ```sh
-sudo flux install kira-the-line
-```
-
-Elsewhere you need [Quickshell](https://quickshell.org) 0.3+ and [Hyprland](https://hypr.land) 0.55+ (the session's configuration is
-Lua), plus a few small programs. The shell draws with The Line UI, which is a QML module of its own, so clone the two
-side by side. The installer tells you exactly what is missing, and installs The Line UI from the checkout next to it:
-
-```sh
-git clone git@github.com:shinigami-os/the-line-ui.git
-git clone git@github.com:irahax/Shell.git
+git clone https://github.com/shinigami-os/the-line-ui.git
+git clone https://github.com/irahax/Shell.git
 cd Shell
-./install.sh --check        # what is found, what is missing
-sudo ./install.sh           # installs under /usr; log out and pick "PercentShell" in your login screen
+./install.sh --check
+sudo ./install.sh
 ```
 
-| | |
-|---|---|
-| `sudo ./install.sh` | install or update (a new tree is swapped in; your settings are never touched) |
-| `sudo ./install.sh --dev` | link `/usr/share/the-line` (and The Line UI, from the checkout next to it) to the checkouts: what you edit is live (the shell reloads by itself) |
-| `sudo ./install.sh --ui=DIR` | install The Line UI from a checkout in another place than `../the-line-ui` (also `THE_LINE_UI=DIR`); a plain install also updates an installed kit that is older (by its `Version`) than the checkout's |
-| `sudo ./install.sh --greeter` | also put The Line's own login screen first in greetd (Kira's `start-greeter.sh`, or greetd's `config.toml` elsewhere) |
-| `sudo ./install.sh --uninstall` | remove it; `~/.config/the-line` stays, and so does The Line UI (other apps use it too) |
-| `DESTDIR=/tmp/pkg ./install.sh` | stage it for packaging (no root, no checks; The Line UI is its own package) |
+After installation, log out and select **PercentShell** from your Wayland session list. To work from a checkout without copying files on every change, use `sudo ./install.sh --dev`.
 
-**Required:** [The Line UI](https://github.com/shinigami-os/the-line-ui) (the design language, a QML module of its own: `kira-the-line-ui` on Kira, installed by `install.sh` from a checkout otherwise), `qs` (Quickshell), `Hyprland` and `start-hyprland`, `dbus-run-session`, PipeWire and WirePlumber (`wpctl`),
-`nmcli` (NetworkManager), `loginctl`, `grim`, `wl-copy` (wl-clipboard), `hypridle`, `foot`, `python3`.
-**Recommended:** `cliphist` (clipboard history), `brightnessctl`, `playerctl`, `qalc`, `cava`, `qt6ct`, `jq`, `slurp`, `matugen`, `mpv`.
-**Optional:** `hyprsunset` (night light), `hyprpicker`, `flameshot`, `wf-recorder`, `tesseract`, `yazi`, `howdy`
-(face sign-in), `fprintd` (fingerprint), `cage` (the login screen), and [Voxel](https://github.com/AxOS-project/Voxel) as the
-graphical file manager (`kira-voxel` on Kira Linux). Qt Multimedia (ffmpeg backend) for video wallpapers;
-Kvantum and adw-gtk3 so other apps wear The Line's colours. Fonts: Raleway and IBM Plex Mono (JetBrains Mono is the fallback).
-
-It runs on one screen or several (the ten workspaces are shared out between them, the main screen first). There is no
-GPU-specific code: integrated graphics is enough.
-
-**Debian 13 (systemd):** this fork includes Debian-aware dependency guidance and a systemd session path. Enable the
-official `trixie-backports` repository before installing the current Hyprland stack:
+The installer does not modify APT sources or install system packages. On Debian 13, enable the official `trixie-backports` repository before installing the current compositor stack:
 
 ```sh
 sudo apt install -t trixie-backports quickshell hyprland hypridle
 sudo apt install dbus-user-session pipewire pipewire-pulse wireplumber network-manager grim wl-clipboard foot \
   python3 python3-pil jq qt6ct brightnessctl playerctl slurp cava mpv fonts-raleway
+sudo apt install cmake g++ qt6-base-dev qt6-declarative-dev
 ```
 
-The Line UI must also be installed, and TheLine.Core must be built for the system's Qt version. Its Debian build
-dependencies are `cmake`, `g++`, `qt6-base-dev` and `qt6-declarative-dev`. Clipboard history additionally needs
-`cliphist`; it is recommended rather than a hard requirement for starting the shell. Run `./install.sh --check`
-before installing. The installer only prints package guidance: it does not edit APT sources or install packages.
+The separate UI module and TheLine.Core must also be built or installed for the system's Qt version. Clipboard history additionally needs `cliphist`; it is recommended rather than a hard requirement for starting the shell. Run `./install.sh --check` before installing.
 
-**systemd sessions:** the session uses the user's D-Bus and systemd user manager, starts PipeWire and WirePlumber
-through their user units, and ties `the-line-session.target` to `graphical-session.target`. The session launcher
-does not remove PipeWire runtime sockets or reset unrelated failed user units.
-
-The first login introduces the shell in a few minutes (every screen black, then Kira explaining, with offers to
-change a setting on the spot). Type `welcome` in the launcher to hear it again.
+**systemd sessions:** the session uses the user's D-Bus and systemd user manager, starts PipeWire and WirePlumber through their user units, and ties the internal `the-line-session.target` to `graphical-session.target`. The internal service and configuration names remain unchanged for compatibility.
 
 ## A tour
 
