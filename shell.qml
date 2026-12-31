@@ -17,7 +17,7 @@ ShellRoot {
     id: root
 
     // The design language (TheLine.Ui) follows this user's choices.
-    Binding { target: Theme; property: "accent"; value: Config.accent }
+    Binding { target: Theme; property: "accent"; value: Config.barStyle === "editorial-rail" ? "#a51d32" : Config.accent }
     Binding { target: Anim; property: "scale"; value: Config.motionScale }
     Binding { target: Anim; property: "reduce"; value: Config.reduceMotion }
     // (the binary clock face is made of seconds)
