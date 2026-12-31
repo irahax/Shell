@@ -25,12 +25,12 @@ Singleton {
     property var offered: ({})      // mime -> [desktop ids]
 
     // The app's name from its desktop entry, or the id.
-    function nameOf(id) {
-        if (!id)
+    function nameOf(desktopId) {
+        if (!desktopId)
             return "none";
-        const short = id.replace(/\.desktop$/, "");
-        const e = DesktopEntries.applications.values.find(a => a.id === short);
-        return e ? e.name : short;
+        const desktopName = desktopId.replace(/\.desktop$/, "");
+        const e = DesktopEntries.applications.values.find(a => a.id === desktopName);
+        return e ? e.name : desktopName;
     }
 
     // The apps that open a kind: those that open its first type, the one in use first.
@@ -39,14 +39,14 @@ Singleton {
         const cur = current[kind] ?? "";
         if (cur !== "" && list.indexOf(cur) < 0)
             list.unshift(cur);
-        return list.filter((id, i) => list.indexOf(id) === i);
+        return list.filter((desktopId, i) => list.indexOf(desktopId) === i);
     }
 
-    function set(kind, id) {
+    function set(kind, desktopId) {
         const c = Object.assign({}, current);
-        c[kind] = id;
+        c[kind] = desktopId;
         current = c;
-        Quickshell.execDetached(["xdg-mime", "default", id].concat(kinds[kind]));
+        Quickshell.execDetached(["xdg-mime", "default", desktopId].concat(kinds[kind]));
     }
 
     function terminals() {
