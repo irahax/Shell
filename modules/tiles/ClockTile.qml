@@ -38,9 +38,11 @@ BarTile {
         : LineState.gaugeKind === "vol" && Audio.muted ? "muted" : Math.round(LineState.gaugeValue * 100) + "%"
 
     readonly property bool badgeShown: Config.barWidgetNotifications && Notifs.unread > 0 && !open
+    readonly property string utilityLabel: [Config.barWidgetNotifications ? "N" : "",
+        Config.barWidgetCalendar ? "CAL" : ""].filter(v => v !== "").join(" · ")
     restW: levelShown ? Math.max(152, levelRow.implicitWidth + 40)
-        : (Config.barWidgetClock ? (ClockFace.binary ? 176 : Config.clock12h ? 172 : 152) : 32)
-            + (tile.badgeShown ? badge.width + 10 : 0)
+        : Config.barWidgetClock ? (ClockFace.binary ? 176 : Config.clock12h ? 172 : 152) + (tile.badgeShown ? badge.width + 10 : 0)
+        : Math.max(40, utilityLabel.length * 8 + 24)
     toastW: LineState.toastW
     toastH: LineState.toastH
     openW: 720
@@ -82,11 +84,11 @@ BarTile {
         }
 
         Text {
-            visible: !Config.barWidgetClock && Config.barWidgetNotifications
+            visible: !Config.barWidgetClock && tile.utilityLabel !== ""
             anchors.centerIn: parent
-            text: "N"
+            text: tile.utilityLabel
             font.family: Theme.fontMono
-            font.pixelSize: 13
+            font.pixelSize: 11
             font.weight: Font.DemiBold
             color: Theme.accent
         }
