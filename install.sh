@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs The Line, the Quickshell desktop shell for Hyprland.
+# Installs PercentShell, the Percent Linux desktop shell for Hyprland.
 #
 #   sudo ./install.sh               install (or update) system-wide, under /usr
 #   sudo ./install.sh --dev         link /usr/share/the-line to this checkout instead: what you edit here is live
@@ -15,7 +15,7 @@
 # a checkout of it next to this one (../the-line-ui, or THE_LINE_UI=DIR) is installed with the shell; --dev links it
 # instead of copying it. It is shared with the other apps that draw with it, so --uninstall leaves it in place.
 #
-# Then log out and pick "The Line" in the login screen's session list.
+# Then log out and pick "PercentShell" in the login screen's session list.
 set -eu
 
 src="$(cd "$(dirname "$0")" && pwd)"
@@ -186,7 +186,7 @@ ui_outdated() {
 }
 
 check_deps() {
-    step "Checking what The Line needs"
+    step "Checking what PercentShell needs"
     check_list required "$required"
     check_list recommended "$recommended"
     check_list optional "$optional"
@@ -412,7 +412,7 @@ $account"
 }
 
 install_cursor() {
-    step "Drawing The Line's cursor theme"
+    step "Drawing the PercentShell cursor theme"
     if python3 -I -c 'import PIL' 2>/dev/null; then
         python3 -I "$src/cursor/build.py" "$share/icons/TheLine" >/dev/null && say "  $share/icons/TheLine"
     else
@@ -421,13 +421,13 @@ install_cursor() {
 }
 
 install_greeter() {
-    step "Putting The Line's login screen first in greetd"
+    step "Putting the PercentShell login screen first in greetd"
     [ -z "$dest" ] || { say "  skipped: not into a staging directory"; return; }
     "$tree/greeter/install-greetd"
 }
 
 uninstall() {
-    step "Removing The Line"
+    step "Removing PercentShell"
     greetd=/etc/greetd/start-greeter.sh
     if [ -z "$dest" ] && [ -e "$greetd.before-the-line" ]; then
         mv -f "$greetd.before-the-line" "$greetd"
@@ -497,7 +497,7 @@ install_cursor
 [ -z "$greeter" ] || install_greeter
 
 say
-printf '%sThe Line is installed.%s Log out and choose "The Line" in the session list of your login screen.\n' "$green" "$plain"
-say "The first login tells the story of the line (it is replayed by typing \"welcome\" in the launcher)."
+printf '%sPercentShell is installed.%s Log out and choose "PercentShell" in the session list of your login screen.\n' "$green" "$plain"
+say "The first login introduces PercentShell (it is replayed by typing \"welcome\" in the launcher)."
 [ -n "$greeter" ] || say "${dim}Its own login screen: sudo ${tree#"$dest"}/greeter/install-greetd (Kira's greetd setup), or ./install.sh --greeter.${plain}"
 say "${dim}Add-ons (Rinne, Kagemusha, Kokuin): Settings > Add-ons on Kira, or each one built from its repo (see the README).${plain}"
