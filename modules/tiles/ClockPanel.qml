@@ -55,7 +55,7 @@ Item {
             shown: panel.shown
             visible: Config.barWidgetCalendar
             x: 12
-            y: 164
+            y: Config.barWidgetClock ? 164 : 12
             width: leftHalf.width - 24
             height: calendar.implicitHeight + 18
 
@@ -91,6 +91,8 @@ Item {
 
     // Right half: notification centre, controls at the bottom.
     NotificationList {
+        x: leftHalf.visible ? 301 : 12
+        width: panel.clock.openW - x - 12
         visible: Config.barWidgetNotifications
         clock: panel.clock
         shown: panel.shown
