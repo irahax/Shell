@@ -290,7 +290,7 @@ hl.on("monitor.removed", the_line_monitor_changed)
 hl.on("hyprland.start", function()
     booting_until = os.time() + 20
     the_line_spread_workspaces()
-    hl.exec_cmd("if [ -d /run/systemd/system ]; then dbus-update-activation-environment --systemd --all; systemctl --user start the-line-session.target; else dbus-update-activation-environment --all; fi")
+    hl.exec_cmd("if [ -d /run/systemd/system ] && systemctl --user show-environment >/dev/null 2>&1; then dbus-update-activation-environment --systemd --all; systemctl --user start the-line-session.target; else dbus-update-activation-environment --all; fi")
     hl.exec_cmd("hyprctl setcursor TheLine 24")
     -- apps that draw their own title bar keep only close: tiling has no use for minimise and maximise
     hl.exec_cmd("gsettings set org.gnome.desktop.wm.preferences button-layout :close")
